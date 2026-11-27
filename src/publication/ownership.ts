@@ -1,6 +1,6 @@
 import type { Context, Agent } from '../adapter/dsh/types.js'
-import { rootOf } from '../adapter/dsh/root.js'
 import { loadScopes } from '../adapter/dsh/host.js'
+import { rootOf } from '../adapter/dsh/root.js'
 interface Row { scope?: object; changed(): void; allows(agent: Agent): boolean }
 interface State { rows: Row[]; agents: Set<Agent>; publishing: number; sequence: number }
 const roots = new WeakMap<object, Map<string, State>>()

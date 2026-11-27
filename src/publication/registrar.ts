@@ -1,9 +1,9 @@
 /** Source-layer publication only; no provider or projection policy lives here. */
 import type { Agent, Context, ToolDefinition, ToolRunContext, ToolActivationContext } from '../adapter/dsh/types.js'
-import { rootOf } from '../adapter/dsh/root.js'
 import type { Outcome } from '../kernel/outcome.js'
 import { loadScopes } from '../adapter/dsh/host.js'
 import { publicationReady, publicationRegistration } from './reentry.js'
+import { rootOf } from '../adapter/dsh/root.js'
 
 export interface PublicationGrant {
   readonly consumer: object

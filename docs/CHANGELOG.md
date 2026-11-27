@@ -7,35 +7,70 @@ this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
-- The plugin loads on host 0.2.3-alpha.2 and keeps covering the 0.2.2 line from rc.5 on. Cordis 4.2 removed the `root` context property outright, so the root helper reads `Symbol.for('cordis.root')` only; the prompt presentation requires a placement `order` on every assembled section, and the replacement note inherits the order of the section it retires; `ToolGuard` may answer with a structured denial, while the readiness guard keeps returning a plain string because `tools/pre-execute` still takes one. `engines.dsh` and the `@deepseek-ai/dsh` peer now declare `>=0.2.2-rc.5 <0.2.4-0`, the Cordis peer `~4.1.0 || ~4.2.0-alpha.1`, and the devDependencies pin the 0.2.3-alpha.2 line. The host itself now requires Node 24.22.3+ or 26.13.1+; the plugin's own `engines.node` is unchanged.
-- 插件现可在宿主 0.2.3-alpha.2 下加载，并继续覆盖 0.2.2 线 rc.5 及以后。Cordis 4.2 彻底移除了 `root` 上下文属性，根解析只读 `Symbol.for('cordis.root')`；提示词呈现要求每个已装配段落携带排位 `order`，替换提示因此继承它所退役段落的 order；`ToolGuard` 可返回结构化拒绝，而就绪守卫仍返回纯字符串，因为 `tools/pre-execute` 仍只接受字符串。`engines.dsh` 与 `@deepseek-ai/dsh` peer 改为 `>=0.2.2-rc.5 <0.2.4-0`，Cordis peer 改为 `~4.1.0 || ~4.2.0-alpha.1`，开发依赖锁定 0.2.3-alpha.2 线。宿主本身现在要求 Node 24.22.3+ 或 26.13.1+；插件自身的 `engines.node` 未变。
-- The shipped ops-ptc fragment is regenerated from the 0.2.3-alpha.2 `web-app` ptc preset (24 plugin rows): it now carries the skill-directory config, the non-interrupting subagent control and the office tool, and the recorded source checksum follows the new upstream bytes.
-- 随包的 ops-ptc 片段按 0.2.3-alpha.2 的 `web-app` ptc 预设重新生成（24 个插件行）：新增技能目录配置、不打断的 subagent 控制与 office 工具，记录的源校验和同步更新。
-- PTC guidance revision 10: the host has defaulted `run_code` to the scoped REPL since 0.2.2-rc.5, where a top-level `return` is a SyntaxError that discards the whole program before any tool call runs, and only `inspect(...)` output reaches the model. Every shipped example now reports through `inspect`, one short section states the rule, and the suite asserts that no example teaches a top-level `return`.
-- PTC 指南修订 10：宿主自 0.2.2-rc.5 起把 `run_code` 默认切到 scoped REPL，顶层 `return` 是编译期 SyntaxError，整段程序在任何工具调用前就被丢弃，且只有 `inspect(...)` 的输出会回到模型。所有随包示例改为经 `inspect` 汇报，新增一小节说明该规则，测试断言不再有任何示例教顶层 `return`。
-
-- The plugin now starts under host 0.2.2-rc.3 (Cordis root-symbol migration). Cordis moved the root context from the `root` property to `ctx[Context.root]` (`Symbol.for('cordis.root')`); reading `ctx.root` inside a plugin now throws `cannot get property "root" without inject`, which aborted the dsh-ops row before any tool was published. Every module that keys root-scoped shared state — preset modes, consumer/integration bindings, publication registries and refusal queues, native provider/discovery observations, result storage and call budgets — now resolves the root through one helper that reads the symbol and still accepts the legacy string root used by older hosts and the test suite.
-- 插件现可在宿主 0.2.2-rc.3 下启动（Cordis 根上下文 symbol 迁移）。Cordis 把根上下文从 `root` 属性改为 `ctx[Context.root]`（`Symbol.for('cordis.root')`）；在插件内读取 `ctx.root` 会抛出 `cannot get property "root" without inject`，导致 dsh-ops 行在任何工具发布前就中止。所有按根上下文共享状态的模块——预设模式、消费者/集成绑定、发布注册表与拒绝队列、原生 provider/发现观测、结果存储与调用预算——现在统一通过一个辅助函数解析根：优先读取 symbol，同时兼容旧宿主和测试套件使用的字符串 `root`。
-
-- The batch guidance states the scope every PTC program shares: the runtime evaluates each program in a REPL
-  whose context is retained, so a program's top-level `const`, `let`, `class` and `function` outlive it, and a
-  second declaration of that name is a compile-time SyntaxError that discards the whole program before its
-  first line runs, tool calls included. A program that throws keeps its names, so re-sending a failed program
-  verbatim dies on a name rather than on its arguments. One short section carries the three rules — one name
-  per program, a failed program already spent its names, declare at top level only what a later program reads
-  — and the mistake table gains the two matching rows. Examples, steps and the four trajectories are
-  unchanged, the 0.5.6 sandbox-tier section is untouched, and a loader-less surface keeps the rule. Measured on one 127-program session, 11 of the 17
-  failed programs were this exact error, two of them retries of a program that had already failed;
-  `bench/probes/probe-scope-guidance.mjs` reports the shipped revision-9 text as five examples, four of them
-  not copyable twice (`load`, `dirs`, `hits`, `rows`). Revision 9; no behaviour changes.
-- 批量引导写明每个 PTC 程序共享的那个作用域：运行时在保留上下文的 REPL 里求值，程序的顶层
+- PTC guidance revision 10 states the scope every PTC program shares: the runtime evaluates each
+  program in a REPL whose context is retained, so a program's top-level `const`, `let`, `class` and
+  `function` outlive it, and a second declaration of that name is a compile-time SyntaxError that
+  discards the whole program before its first line runs, tool calls included. A program that throws
+  keeps its names, so re-sending a failed program verbatim dies on a name rather than on its
+  arguments. One short section carries the three rules, a second one states that a program reports
+  only through the output call its runtime instructs, and the mistake table gains the two matching
+  rows. Every shipped example now writes that report as `__DSH_OUTPUT__(...)`, which the renderer
+  rewrites to `inspect(...)`, `return (...)` or `console.log(...)` for the contract the scope
+  declares, so the lesson no longer teaches a top-level `return` where it is a SyntaxError. Examples,
+  steps and the four trajectories are otherwise unchanged, the 0.5.6 sandbox-tier section is
+  untouched, and a loader-less surface keeps both rules. Measured on one 127-program session, 11 of
+  the 17 failed programs were this exact error, two of them retries of a program that had already
+  failed.
+- PTC 指南修订 10 写明每个 PTC 程序共享的那个作用域：运行时在保留上下文的 REPL 里求值，程序的顶层
   `const`/`let`/`class`/`function` 会比程序活得久，同名再声明是编译期 SyntaxError，整段程序在跑第一行前
   就被丢弃，工具调用一并作废。抛错的程序同样留下名字，所以原样重发失败程序会死在名字上而不是参数上。
-  新增一小节给出三条规则——一个名字只属于一个程序、失败程序已经用掉它的名字、顶层只声明后续程序要读的
-  ——错误表补上对应的两行。示例、步骤与四条轨迹均不变，0.5.6 的沙箱档位小节原样保留，无 loader 的展示面也保留该规则。一次 127 个程序的
-  会话里，17 个失败程序中有 11 个正是这个错误，其中两个是已失败程序的再次发送；
-  `bench/probes/probe-scope-guidance.mjs` 报告随包发布的修订 9 文本为 5 个示例、其中 4 个不能二次复制
-  （`load`、`dirs`、`hits`、`rows`）。修订号 9；行为不变。
+  新增一小节给出三条规则，另一小节写明程序只经运行时指定的输出调用汇报，错误表补上对应的两行。
+  所有随包示例把该汇报写成 `__DSH_OUTPUT__(...)`，由渲染层按展示面声明的契约改写为 `inspect(...)`、
+  `return (...)` 或 `console.log(...)`，因此不再在任何顶层 `return` 非法的宿主上教它。示例、步骤与四条
+  轨迹的其余内容不变，0.5.6 的沙箱档位小节原样保留，无 loader 的展示面同样保留这两条规则。一次 127 个
+  程序的会话里，17 个失败程序中有 11 个正是这个错误，其中两个是已失败程序的再次发送。
+- The shipped ops-ptc fragment is regenerated from the 0.2.3-alpha.2 `web-app` ptc preset (24 plugin
+  rows): it now carries the skill-directory config, the non-interrupting subagent control and the
+  office tool, and the recorded source checksum follows the new upstream bytes.
+- 随包的 ops-ptc 片段按 0.2.3-alpha.2 的 `web-app` ptc 预设重新生成（24 个插件行）：新增技能目录配置、
+  不打断的 subagent 控制与 office 工具，记录的源校验和同步更新。
+
+## [0.5.7] — 2026-11-27 — Patch release
+
+- Preserve sealed panel reports when a merge overlaps session close. Concurrent folds share
+  viewer updates, invalid workspaces share one warning per activation, and a live fold hashes
+  the same bytes it parses (#976).
+- 面板折叠与会话关闭重叠时保留已封存的报告。并发折叠共享查看器更新，无效工作区每次启用
+  只告警一次，实时折叠从同一份日志字节生成内容和哈希（#976）。
+- Track registry admission per agent, preserve the original failure on cleanup, and restore Bash
+  and official-tool replacements when the tools service restarts at the same configuration (#953).
+- 按 agent 跟踪注册结果，清理时保留原始失败原因；工具服务按原配置重启后恢复 Bash 和官方工具替换（#953）。
+- Pass the agent and selected model into presentation probes so persona variables resolve
+  during Native and PTC detection (#954).
+- 展示探测带上 agent 和已选模型，让 Native 与 PTC 模式判断时正常解析人设变量（#954）。
+- Capture PTC dispatches, job lifecycle, inbox splices and todo writes in the panel. Bash jobs
+  pass their host call identities, and a pruned result stays visible when it replaces a row
+  in a full view (#698, #909).
+- 面板记录 PTC 派发、作业生命周期、收件箱改写和待办写入。Bash 作业传递宿主调用 ID，
+  视图满额时保留裁剪后的工具结果（#698、#909）。
+- Keep executor edits and other settings in one revision-checked draft, and retranslate save
+  notices when the display language changes (#1028).
+- 执行器与其他设置共用带修订号的草稿，保存提示随界面语言更新（#1028）。
+- Refresh the Windows companion detection as soon as the plugin manager mounts. Show
+  installation only after a successful inventory confirms the companion is absent (#750).
+- 插件管理服务就绪后刷新 Windows 伴侣插件检测。仅在成功的清单查询确认未安装时显示
+  安装入口（#750）。
+- Recognize Entra user SIDs when setting the owner of a temporary Windows test fixture (#1031).
+- 设置 Windows 临时测试夹具的所有者时支持 Entra 用户 SID（#1031）。
+- Per-host state is now keyed through `rootOf(ctx)`, which reads the `Symbol.for('cordis.root')` key
+  before the legacy `ctx.root` property. Cordis 4.2 refuses undeclared property reads, so the 21 direct
+  `ctx.root` reads failed activation with `cannot get property "root" without inject`. Cordis 4.1 remains supported. (#1047)
+- 每主机状态的键改由 `rootOf(ctx)` 取得：先读 `Symbol.for('cordis.root')`，再回退旧的 `ctx.root` 属性。
+  Cordis 4.2 拒绝读取未声明的属性，21 处直接读取 `ctx.root` 会令激活失败并报
+  `cannot get property "root" without inject`。Cordis 4.1 行为不变。（#1047）
+
+- Admit DSH `0.2.3-alpha.2` alongside the existing `0.2.2` range and adapt PTC guidance and output detection to the scoped Node REPL. Update working-directory and result lifecycle integration for the new host. (#1059)
+- 在原有 `0.2.2` 范围之外接受 DSH `0.2.3-alpha.2`。适配 Node scoped REPL 的 PTC 提示与输出识别，并更新工作目录和结果生命周期的宿主接入。（#1059）
 
 ## [0.5.6] — 2026-11-21 — Patch release
 

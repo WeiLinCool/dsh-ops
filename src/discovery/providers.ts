@@ -1,7 +1,7 @@
 /** Provider-owned Native contracts. Registration alone never expands a session's tools. */
 import type { Context, Agent, ToolDefinition, ToolExecution } from '../adapter/dsh/types.js'
-import { rootOf } from '../adapter/dsh/root.js'
 import { loadScopes } from '../adapter/dsh/host.js'
+import { rootOf } from '../adapter/dsh/root.js'
 export interface NativeCapability {
   definition: ToolDefinition
   search: string

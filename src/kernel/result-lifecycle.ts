@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { rootOf } from '../adapter/dsh/root.js'
 import { CallBudgetError } from './call-budget.js'
 import { completeCleanupRoot, recordCleanupFailure, type CleanupReason } from './result-cleanup-registry.js'
 import { runConfiguredResultCacheGc, scheduleStartupResultCacheGc } from './result-cache-gc.js'
+import { rootOf } from '../adapter/dsh/root.js'
 
 export interface ResultSession { id: string; header?: { cwd?: string } }
 export interface LifecycleHost {
@@ -116,7 +116,7 @@ function reportDeferred(ctx: Pick<LifecycleHost, 'logger'>, message: string): vo
  * @param now - current time; tests pass a later value instead of sleeping.
  * @returns how many were attempted, how many completed and how many remain.
  */
-export async function retryDeferredResultCleanup(ctx: Pick<LifecycleHost, 'logger'>,
+export async function retryDeferredResultCleanup(ctx: object & Pick<LifecycleHost, 'logger'>,
   now = Date.now()): Promise<{ attempted: number; completed: number; pending: number }> {
   let attempted = 0, completed = 0
   for (const [root, entry] of [...deferred]) {

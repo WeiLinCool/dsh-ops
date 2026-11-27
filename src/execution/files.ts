@@ -1,6 +1,5 @@
 /** Native file worker bridge. The host owns path resolution and DSH authority. */
 import type { Context } from '../adapter/dsh/types.js'
-import { rootOf } from '../adapter/dsh/root.js'
 import type { SubprocessRuntime } from '../adapter/dsh/types.js'
 import type { SandboxPolicyService } from '../adapter/dsh/types.js'
 import type { ToolRunContext } from '../adapter/dsh/types.js'
@@ -26,6 +25,7 @@ import { withResultSession } from '../kernel/result-lifecycle.js'
 import { resultStorage } from '../kernel/result-storage.js'
 import { resolveSessionDirectory } from '../adapter/dsh/working-directory.js'
 import { tryWslRead } from './wsl-worker.js'
+import { rootOf } from '../adapter/dsh/root.js'
 
 export { resolveWorker }
 

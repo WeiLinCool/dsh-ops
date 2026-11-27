@@ -4,7 +4,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { tmpdir } from 'node:os'
 import type { SandboxExecutionPolicy, ConfinedArgv } from '../adapter/dsh/types.js'
-import { rootOf } from '../adapter/dsh/root.js'
 import type { WorkerStorage } from '../execution/protocol.js'
 import { workerEnvelope } from '../execution/protocol.js'
 import { CAPABILITIES } from '../capabilities/registry.js'
@@ -14,6 +13,7 @@ import { prepareWorkspace } from '../workspace-preparation.js'
 import { resultSessionNonce, registerResultCleanup } from './result-lifecycle.js'
 import type { ResultSession } from './result-lifecycle.js'
 import { markCleanupRootLive, registerCleanupRoot, releaseCleanupRootLive } from './result-cleanup-registry.js'
+import { rootOf } from '../adapter/dsh/root.js'
 
 interface Subprocess {
   spawn(spec: { argv: string[]; cwd: string; stdio: { stdin: { data: string }; stdout: { maxBytes: number }; stderr: { maxBytes: number } }; graceMs: number; signal: AbortSignal }): {

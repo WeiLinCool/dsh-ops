@@ -1,10 +1,10 @@
 /** Exact visible OPS registrations supply Native projections; no shared registry mutation. */
 import type { ToolDefinition } from '../adapter/dsh/types.js'
 import type { Context } from '../adapter/dsh/types.js'
-import { rootOf } from '../adapter/dsh/root.js'
 import { withToolChange } from './changes.js'
 import { loadScopes } from '../adapter/dsh/host.js'
 import { publicationRegistration, publicationReady, publicationError } from './reentry.js'
+import { rootOf } from '../adapter/dsh/root.js'
 interface Host { root?: object; emit?(name: 'tools/change'): unknown; get(name: 'tools'): { definitions(scope?: object): readonly ToolDefinition[] } | undefined }
 export interface NativeProvider { definition: ToolDefinition; scope: unknown; active: boolean; inheritable: boolean; priority: number }
 interface Provider extends NativeProvider { publish(visible: boolean): void; ready(): Promise<void> }

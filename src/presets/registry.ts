@@ -1,8 +1,8 @@
 /** Built-in consumer state; Compatibility is retired by the single-row model. */
 import type { Context } from '../adapter/dsh/types.js'
-import { rootOf } from '../adapter/dsh/root.js'
 import type { ModeConfig } from './config.js'
 import type { ModeId } from './types.js'
+import { rootOf } from '../adapter/dsh/root.js'
 
 declare module '@deepseek-ai/cordis' {
   interface Events {
