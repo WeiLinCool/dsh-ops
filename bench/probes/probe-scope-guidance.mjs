@@ -11,11 +11,13 @@
  *
  * The `return` normalization is deliberate: `repl` rejects a top-level return, and
  * leaving it in would make the example fail to compile for an unrelated reason and
- * hide the redeclaration this probe measures. Top-level `await` is not normalized:
- * this plain REPL cannot evaluate it, so that example is reported as a first-run
- * failure and neither counted nor exonerated.
+ * hide the redeclaration this probe measures. It only fires on older files: every
+ * example since 0.5.7 reports through the `__DSH_OUTPUT__(` marker, which the host
+ * renders per scope, so this plain REPL shims it as a no-op instead.
  *
- * Baseline on the revision-8 file: 5 examples, 4 not copyable twice.
+ * Baseline on the revision-10 text (0.5.7 plus the shared-scope section): 5 examples,
+ * all 5 not copyable twice — the verified-edit example now counts too, because it no
+ * longer depends on top-level `await` that a plain REPL cannot evaluate.
  */
 import { readFileSync } from 'node:fs'
 import { PassThrough, Writable } from 'node:stream'
@@ -71,6 +73,8 @@ const input = new PassThrough()
 const output = new Writable({ write(chunk, _encoding, callback) { captured.push(chunk.toString()); callback() } })
 const repl = start({ input, output, terminal: false, prompt: '', useGlobal: false, ignoreUndefined: true })
 Object.defineProperty(repl.context, 'tools', { configurable: true, enumerable: true, writable: true, value: tools })
+// The marker the host rewrites; the declaration is what this probe measures, not the report.
+Object.defineProperty(repl.context, '__DSH_OUTPUT__', { configurable: true, enumerable: true, writable: true, value: () => {} })
 Object.defineProperty(repl, '_probeOut', { configurable: true, enumerable: false, writable: true, value: captured })
 
 const blocks = examples(readFileSync(path, 'utf8'))

@@ -109,9 +109,10 @@ await test('the teacher trajectory pins the first-line plan and a runnable load 
   assert.ok(text.includes('nextOffset'), 'paging advances by the cursor')
   // File work belongs to the OPS APIs; a shell example here would teach the bypass.
   for (const banned of ['find .', 'ls -la', 'grep -rn']) assert.ok(!text.includes(banned), banned)
-  // The scoped-REPL shape costs one short section and the summary names that replace
-  // the illegal `return`; the ceiling moves with it and stays a bound, not a target.
-  assert.ok(text.length > 2500 && text.length < 9700, 'guidance stays bounded: ' + text.length)
+  // 8,464 was 0.5.6's ceiling; the shared-scope section and its two table rows cost
+  // ~600 more and the output clause ~150, so the bound is 9,300 and still a bound: the
+  // lesson rides in logged history, and a future edit has to pay for itself inside it.
+  assert.ok(text.length > 2500 && text.length < 9300, 'guidance stays bounded: ' + text.length)
 })
 
 await test('every shipped program reports through the scope output call, never a top-level return', () => {
@@ -122,7 +123,9 @@ await test('every shipped program reports through the scope output call, never a
   const text = loadBatchingGuidance()
   // A `return` inside a callback is legal; only a top-level one (column 0) is fatal.
   assert.equal(/^return\b/mu.test(text), false, 'no example uses a top-level return')
-  assert.ok(text.includes('## Program shape'), 'the program-shape rule is stated')
+  // The program-shape rule lives in core rule 5, where the output API is stated once.
+  assert.match(text, /a program that reports\s+nothing shows nothing, and a top-level `return` is a SyntaxError/,
+    'rule 5 states that silence reports nothing and a top-level return is fatal')
   assert.equal((text.match(/__DSH_OUTPUT__\(/gu) ?? []).length, 6, 'every program reports through the shared marker')
 })
 
@@ -163,7 +166,7 @@ await test('the session scope rule reaches every surface that ships the lesson',
 await test('the shipped lesson measures its declared trimmed size', () => {
   // The trim record in the PR declares this size; a wording edit must bump the
   // revision and this number together. The 84 B delivery prefix is counted separately.
-  assert.equal(Buffer.byteLength(loadBatchingGuidance(), 'utf8'), 9595)
+  assert.equal(Buffer.byteLength(loadBatchingGuidance(), 'utf8'), 9238)
 })
 
 await test('a loader scope adapts output markers to its declared host contract', () => {
